@@ -15,7 +15,7 @@ class TerminalWidget(QTextEdit):
 
     Emits `command_entered` when the user presses Enter, so this
     widget has no knowledge of what a "command" actually does —
-    that logic lives in core/command_router.py.
+    that logic lives in main_window.py / core layer.
     """
 
     command_entered = Signal(str)
@@ -28,6 +28,7 @@ class TerminalWidget(QTextEdit):
 
         self._prompt = settings.PROMPT_SYMBOL
         self._input_start_position = 0
+        self._input_enabled = True
 
     def print_output(self, text: str, newline: bool = True):
         """Append text to the terminal (for AI responses, command output, etc.)."""
@@ -48,6 +49,14 @@ class TerminalWidget(QTextEdit):
         self.print_output("")
         self.show_prompt()
 
+    def clear_terminal(self):
+        """Wipe all text and show a fresh prompt."""
+        self.clear()
+        self.show_prompt()
+
+    def set_input_enabled(self, enabled: bool):
+        """Lock or unlock user typing (used while waiting for AI response)."""
+        self._input_enabled = enabled
 
     def _scroll_to_bottom(self):
         scrollbar = self.verticalScrollBar()
@@ -62,6 +71,20 @@ class TerminalWidget(QTextEdit):
     def keyPressEvent(self, event):
         cursor = self.textCursor()
 
+        # These shortcuts must always work, regardless of input lock state.
+        # We ignore() them here so Qt's shortcut system (QShortcut in
+        # main_window.py) receives them instead of this widget swallowing them.
+        if event.key() == Qt.Key_E and event.modifiers() == Qt.ControlModifier:
+            event.ignore()
+            return
+
+        if event.key() == Qt.Key_Z and event.modifiers() == Qt.ControlModifier:
+            event.ignore()
+            return
+
+        if not self._input_enabled:
+            return  # block all other typing while waiting for a response
+
         if event.key() in (Qt.Key_Return, Qt.Key_Enter):
             self._handle_enter()
             return
@@ -73,7 +96,6 @@ class TerminalWidget(QTextEdit):
         if cursor.position() < self._input_start_position:
             if event.key() == Qt.Key_Delete:
                 return
-            # move cursor back to input area for typed characters
             if event.text():
                 self.moveCursor(QTextCursor.End)
 
@@ -84,7 +106,3 @@ class TerminalWidget(QTextEdit):
         self.moveCursor(QTextCursor.End)
         self.insertPlainText("\n")
         self.command_entered.emit(user_text)
-
-    def clear_terminal(self):
-        self.clear()
-        self.show_prompt() 

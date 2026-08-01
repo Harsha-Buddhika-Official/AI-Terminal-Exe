@@ -22,3 +22,6 @@ FONT_SIZE = 12
 TITLE_FONT_SIZE = 10
 
 PROMPT_SYMBOL = "> "
+
+OPENROUTER_API_KEY = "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"
+AI_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
