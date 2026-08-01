@@ -26,6 +26,7 @@ class MainWindow(QMainWindow):
         self._worker = None
         self._current_response = ""
         self._last_code_blocks = []
+        self._current_opacity = settings.TERMINAL_BACKGROUND_OPACITY
 
         self.ai_provider = OpenRouterProvider(
             api_key=settings.OPENROUTER_API_KEY,
@@ -46,18 +47,25 @@ class MainWindow(QMainWindow):
         stop_shortcut = QShortcut(QKeySequence("Ctrl+Z"), self)
         stop_shortcut.activated.connect(self._stop_ai_response)
 
+        increase_opacity_shortcut = QShortcut(QKeySequence("Ctrl+="), self)
+        increase_opacity_shortcut.activated.connect(lambda: self._adjust_opacity(settings.OPACITY_STEP))
+
+        decrease_opacity_shortcut = QShortcut(QKeySequence("Ctrl+-"), self)
+        decrease_opacity_shortcut.activated.connect(lambda: self._adjust_opacity(-settings.OPACITY_STEP))
+
     def _configure_window(self):
         self.setWindowTitle(settings.APP_NAME)
         self.setWindowFlags(Qt.FramelessWindowHint)
+        self.setAttribute(Qt.WA_TranslucentBackground)
         self.resize(settings.WINDOW_WIDTH, settings.WINDOW_HEIGHT)
         self.setMinimumSize(settings.WINDOW_MIN_WIDTH, settings.WINDOW_MIN_HEIGHT)
 
     def _build_ui(self):
-        container = QWidget()
-        container.setObjectName("mainContainer")
-        container.setStyleSheet(get_main_window_stylesheet())
+        self.container = QWidget()  # changed from local variable to self.container
+        self.container.setObjectName("mainContainer")
+        self.container.setStyleSheet(get_main_window_stylesheet())
 
-        layout = QVBoxLayout(container)
+        layout = QVBoxLayout(self.container)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
@@ -67,7 +75,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.title_bar)
         layout.addWidget(self.terminal)
 
-        self.setCentralWidget(container)
+        self.setCentralWidget(self.container)
 
     def _connect_signals(self):
         self.title_bar.minimize_clicked.connect(self.showMinimized)
@@ -183,3 +191,13 @@ class MainWindow(QMainWindow):
         self.terminal.set_input_enabled(True)
         self.terminal.print_output("")
         self.terminal.show_prompt()
+
+    def _adjust_opacity(self, delta: float):
+        new_opacity = round(self._current_opacity + delta, 2)
+        new_opacity = max(settings.OPACITY_MIN, min(settings.OPACITY_MAX, new_opacity))
+
+        self._current_opacity = new_opacity
+
+        self.terminal.apply_opacity(new_opacity)
+        self.title_bar.apply_opacity(new_opacity)
+        self.container.setStyleSheet(get_main_window_stylesheet(new_opacity))

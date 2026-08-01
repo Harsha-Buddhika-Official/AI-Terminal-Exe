@@ -1,10 +1,20 @@
 from app.config import settings
 
 
-def get_terminal_stylesheet() -> str:
+def _hex_to_rgb(hex_color: str) -> tuple[int, int, int]:
+    hex_color = hex_color.lstrip("#")
+    return tuple(int(hex_color[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def get_terminal_stylesheet(opacity: float = None) -> str:
+    if opacity is None:
+        opacity = settings.TERMINAL_BACKGROUND_OPACITY
+
+    r, g, b = _hex_to_rgb(settings.COLOR_BACKGROUND)
+
     return f"""
         QTextEdit {{
-            background-color: {settings.COLOR_BACKGROUND};
+            background-color: rgba({r}, {g}, {b}, {opacity});
             color: {settings.COLOR_TEXT};
             border: none;
             font-family: '{settings.FONT_FAMILY}';
@@ -14,10 +24,15 @@ def get_terminal_stylesheet() -> str:
     """
 
 
-def get_title_bar_stylesheet() -> str:
+def get_title_bar_stylesheet(opacity: float = None) -> str:
+    if opacity is None:
+        opacity = settings.TERMINAL_BACKGROUND_OPACITY
+
+    r, g, b = _hex_to_rgb(settings.COLOR_TITLE_BAR)
+
     return f"""
         QWidget#titleBar {{
-            background-color: {settings.COLOR_TITLE_BAR};
+            background-color: rgba({r}, {g}, {b}, {opacity});
             border-bottom: 1px solid {settings.COLOR_BORDER};
         }}
         QLabel#titleLabel {{
@@ -42,10 +57,15 @@ def get_title_bar_stylesheet() -> str:
     """
 
 
-def get_main_window_stylesheet() -> str:
+def get_main_window_stylesheet(opacity: float = None) -> str:
+    if opacity is None:
+        opacity = settings.TERMINAL_BACKGROUND_OPACITY
+
+    r, g, b = _hex_to_rgb(settings.COLOR_BACKGROUND)
+
     return f"""
         QWidget#mainContainer {{
-            background-color: {settings.COLOR_BACKGROUND};
+            background-color: rgba({r}, {g}, {b}, {opacity});
             border: 1px solid {settings.COLOR_BORDER};
         }}
     """

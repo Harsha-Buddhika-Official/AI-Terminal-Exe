@@ -72,3 +72,6 @@ class TitleBar(QWidget):
 
     def mouseReleaseEvent(self, event: QMouseEvent):
         self._drag_position = None
+
+    def apply_opacity(self, opacity: float):
+        self.setStyleSheet(get_title_bar_stylesheet(opacity))

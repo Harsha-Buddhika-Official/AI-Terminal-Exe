@@ -68,6 +68,9 @@ class TerminalWidget(QTextEdit):
         cursor.movePosition(QTextCursor.End, QTextCursor.KeepAnchor)
         return cursor.selectedText()
 
+    def apply_opacity(self, opacity: float):
+        self.setStyleSheet(get_terminal_stylesheet(opacity))
+
     def keyPressEvent(self, event):
         cursor = self.textCursor()
 
