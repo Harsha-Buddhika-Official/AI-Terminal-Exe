@@ -58,11 +58,23 @@ class MainWindow(QMainWindow):
 
     def _show_welcome_message(self):
         self.terminal.print_welcome([
-            f"{settings.APP_NAME} v{settings.APP_VERSION}",
-            "Type something and press Enter.",
+            "Microsoft Windows [Version 10.0.26200.8875] \n"
+            "(c) Microsoft Corporation. All rights reserved.",
         ])
 
     def _on_command_entered(self, user_text: str):
-        # Temporary placeholder — command_router.py will replace this
-        self.terminal.print_output(f"You typed: {user_text}")
-        self.terminal.show_prompt()
+        command = user_text.strip().lower()
+        if command == "cls":
+            self.close()
+            return
+
+        if command == "clear":
+            self.terminal.clear_terminal()
+            self._show_welcome_message()
+
+        if command == "start":
+            self.terminal.print_output("Now running the AI model...")
+
+        else:
+            self.terminal.print_output(f"You typed: {user_text}")
+            self.terminal.show_prompt()

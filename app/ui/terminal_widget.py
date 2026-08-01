@@ -48,6 +48,7 @@ class TerminalWidget(QTextEdit):
         self.print_output("")
         self.show_prompt()
 
+
     def _scroll_to_bottom(self):
         scrollbar = self.verticalScrollBar()
         scrollbar.setValue(scrollbar.maximum())
@@ -83,3 +84,7 @@ class TerminalWidget(QTextEdit):
         self.moveCursor(QTextCursor.End)
         self.insertPlainText("\n")
         self.command_entered.emit(user_text)
+
+    def clear_terminal(self):
+        self.clear()
+        self.show_prompt() 

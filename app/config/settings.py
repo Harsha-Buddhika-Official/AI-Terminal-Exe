@@ -1,4 +1,4 @@
-APP_NAME = "AI Terminal"
+APP_NAME = "Command Prompt"
 APP_VERSION = "1.0.0"
 
 WINDOW_WIDTH = 900
