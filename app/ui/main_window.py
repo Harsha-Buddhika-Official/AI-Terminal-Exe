@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QApplication
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QEvent
 from PySide6.QtGui import QShortcut, QKeySequence
 
 from app.config import settings
@@ -27,6 +27,7 @@ class MainWindow(QMainWindow):
         self._current_response = ""
         self._last_code_blocks = []
         self._current_opacity = settings.TERMINAL_BACKGROUND_OPACITY
+        self._resize_margin = 6
 
         self.ai_provider = OpenRouterProvider(
             api_key=settings.OPENROUTER_API_KEY,
@@ -59,9 +60,10 @@ class MainWindow(QMainWindow):
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.resize(settings.WINDOW_WIDTH, settings.WINDOW_HEIGHT)
         self.setMinimumSize(settings.WINDOW_MIN_WIDTH, settings.WINDOW_MIN_HEIGHT)
+        self.setMouseTracking(True)
 
     def _build_ui(self):
-        self.container = QWidget()  # changed from local variable to self.container
+        self.container = QWidget()
         self.container.setObjectName("mainContainer")
         self.container.setStyleSheet(get_main_window_stylesheet())
 
@@ -76,6 +78,17 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.terminal)
 
         self.setCentralWidget(self.container)
+
+        # Enable mouse tracking so hover-based cursor updates work
+        self.container.setMouseTracking(True)
+        self.title_bar.setMouseTracking(True)
+        self.terminal.setMouseTracking(True)
+
+        # Install event filter so we catch mouse events even when
+        # child widgets (title bar, terminal) would otherwise consume them
+        self.container.installEventFilter(self)
+        self.title_bar.installEventFilter(self)
+        self.terminal.installEventFilter(self)
 
     def _connect_signals(self):
         self.title_bar.minimize_clicked.connect(self.showMinimized)
@@ -201,3 +214,78 @@ class MainWindow(QMainWindow):
         self.terminal.apply_opacity(new_opacity)
         self.title_bar.apply_opacity(new_opacity)
         self.container.setStyleSheet(get_main_window_stylesheet(new_opacity))
+
+    def eventFilter(self, watched_object, event):
+        if event.type() == QEvent.MouseMove:
+            local_pos = self._map_event_pos_to_window(event)
+            edge = self._get_resize_edge(local_pos)
+            self._update_cursor_for_edge(edge)
+
+        elif event.type() == QEvent.MouseButtonPress:
+            if event.button() == Qt.LeftButton:
+                local_pos = self._map_event_pos_to_window(event)
+                edge = self._get_resize_edge(local_pos)
+                if edge:
+                    self._start_system_resize(edge)
+                    return True  # consume the event, don't pass it to the child widget
+
+        return super().eventFilter(watched_object, event)
+
+    def _map_event_pos_to_window(self, event):
+        global_pos = event.globalPosition().toPoint()
+        return self.mapFromGlobal(global_pos)
+
+    def _get_resize_edge(self, pos):
+        rect = self.rect()
+        margin = self._resize_margin
+
+        on_left = pos.x() <= margin
+        on_right = pos.x() >= rect.width() - margin
+        on_top = pos.y() <= margin
+        on_bottom = pos.y() >= rect.height() - margin
+
+        if on_top and on_left:
+            return "top_left"
+        if on_top and on_right:
+            return "top_right"
+        if on_bottom and on_left:
+            return "bottom_left"
+        if on_bottom and on_right:
+            return "bottom_right"
+        if on_left:
+            return "left"
+        if on_right:
+            return "right"
+        if on_top:
+            return "top"
+        if on_bottom:
+            return "bottom"
+        return None
+
+    def _update_cursor_for_edge(self, edge):
+        cursor_map = {
+            "left": Qt.SizeHorCursor,
+            "right": Qt.SizeHorCursor,
+            "top": Qt.SizeVerCursor,
+            "bottom": Qt.SizeVerCursor,
+            "top_left": Qt.SizeFDiagCursor,
+            "bottom_right": Qt.SizeFDiagCursor,
+            "top_right": Qt.SizeBDiagCursor,
+            "bottom_left": Qt.SizeBDiagCursor,
+        }
+        self.setCursor(cursor_map.get(edge, Qt.ArrowCursor))
+
+    def _start_system_resize(self, edge):
+        edge_map = {
+            "left": Qt.Edge.LeftEdge,
+            "right": Qt.Edge.RightEdge,
+            "top": Qt.Edge.TopEdge,
+            "bottom": Qt.Edge.BottomEdge,
+            "top_left": Qt.Edge.TopEdge | Qt.Edge.LeftEdge,
+            "top_right": Qt.Edge.TopEdge | Qt.Edge.RightEdge,
+            "bottom_left": Qt.Edge.BottomEdge | Qt.Edge.LeftEdge,
+            "bottom_right": Qt.Edge.BottomEdge | Qt.Edge.RightEdge,
+        }
+        edges = edge_map.get(edge)
+        if edges is not None:
+            self.windowHandle().startSystemResize(edges)
