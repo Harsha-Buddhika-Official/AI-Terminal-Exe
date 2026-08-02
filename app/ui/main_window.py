@@ -13,6 +13,7 @@ from app.services.openrouter_provider import OpenRouterProvider
 from app.services.ai_worker import AIWorker
 from app.services.conversation import Conversation
 from app.utils.code_extractor import extract_code_blocks
+from app.utils.resource_path import get_resource_path
 
 
 class MainWindow(QMainWindow):
@@ -108,7 +109,7 @@ class MainWindow(QMainWindow):
     def _setup_tray_icon(self):
         self.tray_icon = QSystemTrayIcon(self)
 
-        icon_path = "assets/icon.ico"
+        icon_path = get_resource_path("assets/icon.ico")
         self.tray_icon.setIcon(QIcon(icon_path))
         self.tray_icon.setToolTip(settings.APP_NAME)
 
