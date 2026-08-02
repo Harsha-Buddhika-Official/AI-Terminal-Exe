@@ -1,3 +1,16 @@
+import os
+import sys
+from dotenv import load_dotenv
+
+
+def _get_env_path():
+    if hasattr(sys, "_MEIPASS"):
+        return os.path.join(sys._MEIPASS, ".env")
+    return os.path.join(os.path.abspath("."), ".env")
+
+
+load_dotenv(dotenv_path=_get_env_path())
+
 APP_NAME = "Command Prompt"
 APP_VERSION = "1.0.0"
 
@@ -23,8 +36,21 @@ TITLE_FONT_SIZE = 10
 
 PROMPT_SYMBOL = "> "
 
-OPENROUTER_API_KEY = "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"
-AI_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
+
+if not OPENROUTER_API_KEY:
+    raise ValueError(
+        "OPENROUTER_API_KEY not found. Make sure you have a .env file "
+        "in the project root with: OPENROUTER_API_KEY=your_key_here"
+    )
+
+AI_MODEL = os.getenv("AI_MODEL")
+
+if not AI_MODEL:
+    raise ValueError(
+        "AI_MODEL not found. Make sure you have a .env file "
+        "in the project root with: AI_MODEL=your_model_here"
+    )
 
 TERMINAL_BACKGROUND_OPACITY = 0.1
 OPACITY_MIN = 0.1
