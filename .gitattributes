@@ -1,2 +1,11 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Keep GitHub language stats focused on the actual Python source
+build/** linguist-generated
+build/** linguist-vendored
+*.html linguist-generated
+*.html linguist-vendored
+
+# PyInstaller spec files should be treated as Python
+*.spec linguist-language=Python
