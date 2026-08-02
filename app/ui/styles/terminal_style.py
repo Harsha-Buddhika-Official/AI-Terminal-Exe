@@ -61,7 +61,7 @@ def get_title_bar_stylesheet(opacity: float = None, theme: str = None) -> str:
     return f"""
         QWidget#titleBar {{
             background-color: rgba({bg_r}, {bg_g}, {bg_b}, {opacity});
-            border-bottom: 1px solid {colors["border"]};
+            border: none;
         }}
         QLabel#titleLabel {{
             color: rgba({text_r}, {text_g}, {text_b}, {opacity});
@@ -83,7 +83,6 @@ def get_title_bar_stylesheet(opacity: float = None, theme: str = None) -> str:
             color: white;
         }}
     """
-
 
 def get_main_window_stylesheet(opacity: float = None, theme: str = None) -> str:
     if opacity is None:

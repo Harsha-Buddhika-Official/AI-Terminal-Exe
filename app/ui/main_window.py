@@ -47,6 +47,7 @@ class MainWindow(QMainWindow):
     def _build_ui(self):
         self.container = QWidget()
         self.container.setObjectName("mainContainer")
+        self.container.setAttribute(Qt.WA_StyledBackground, True)  # ADD THIS
         self.container.setStyleSheet(get_main_window_stylesheet())
 
         layout = QVBoxLayout(self.container)

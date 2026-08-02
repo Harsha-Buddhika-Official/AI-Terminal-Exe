@@ -7,13 +7,6 @@ from app.ui.styles.terminal_style import get_title_bar_stylesheet
 
 
 class TitleBar(QWidget):
-    """
-    Custom title bar to replace the native OS title bar.
-    Handles window dragging and minimize/maximize/close actions.
-    Emits signals instead of directly manipulating the window,
-    so this widget stays independent and testable.
-    """
-
     minimize_clicked = Signal()
     maximize_clicked = Signal()
     close_clicked = Signal()
@@ -23,8 +16,14 @@ class TitleBar(QWidget):
         self.setObjectName("titleBar")
         self.setFixedHeight(settings.TITLE_BAR_HEIGHT)
 
-        self._current_opacity = 1.0
+        # CRITICAL: Without this, Qt won't actually paint the QSS
+        # background-color on a plain QWidget subclass — it just shows
+        # whatever is behind it, which renders as black in a translucent
+        # window instead of correctly fading through the theme color.
+        self.setAttribute(Qt.WA_StyledBackground, True)
+
         self._current_theme = settings.DEFAULT_THEME
+        self._current_opacity = 1.0
 
         self.setStyleSheet(get_title_bar_stylesheet(self._current_opacity, self._current_theme))
 
@@ -60,7 +59,13 @@ class TitleBar(QWidget):
         self.maximize_button.clicked.connect(self.maximize_clicked.emit)
         self.close_button.clicked.connect(self.close_clicked.emit)
 
-    # --- Window dragging support (frameless windows lose this by default) ---
+    def apply_opacity(self, opacity: float):
+        self._current_opacity = opacity
+        self.setStyleSheet(get_title_bar_stylesheet(self._current_opacity, self._current_theme))
+
+    def apply_theme(self, theme: str):
+        self._current_theme = theme
+        self.setStyleSheet(get_title_bar_stylesheet(self._current_opacity, self._current_theme))
 
     def mousePressEvent(self, event: QMouseEvent):
         if event.button() == Qt.LeftButton:
@@ -76,11 +81,3 @@ class TitleBar(QWidget):
 
     def mouseReleaseEvent(self, event: QMouseEvent):
         self._drag_position = None
-
-    def apply_opacity(self, opacity: float):
-        self._current_opacity = opacity
-        self.setStyleSheet(get_title_bar_stylesheet(self._current_opacity, self._current_theme))
-
-    def apply_theme(self, theme: str):
-        self._current_theme = theme
-        self.setStyleSheet(get_title_bar_stylesheet(self._current_opacity, self._current_theme))
