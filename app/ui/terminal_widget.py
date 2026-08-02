@@ -85,6 +85,10 @@ class TerminalWidget(QTextEdit):
             event.ignore()
             return
 
+        if event.key() == Qt.Key_H and event.modifiers() == Qt.ControlModifier:
+            event.ignore()
+            return
+
         if not self._input_enabled:
             return  # block all other typing while waiting for a response
 

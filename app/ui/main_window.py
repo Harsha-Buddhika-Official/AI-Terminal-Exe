@@ -14,6 +14,7 @@ from app.services.ai_worker import AIWorker
 from app.services.conversation import Conversation
 from app.utils.code_extractor import extract_code_blocks
 from app.utils.resource_path import get_resource_path
+from app.utils.edit_response import StreamingResponseFormatter
 
 
 class MainWindow(QMainWindow):
@@ -95,6 +96,9 @@ class MainWindow(QMainWindow):
 
         stop_shortcut = QShortcut(QKeySequence("Ctrl+Z"), self)
         stop_shortcut.activated.connect(self._stop_ai_response)
+
+        hide_shortcut = QShortcut(QKeySequence("Ctrl+H"), self)
+        hide_shortcut.activated.connect(self._minimize_to_tray)
 
         increase_opacity_shortcut = QShortcut(QKeySequence("Ctrl+="), self)
         increase_opacity_shortcut.activated.connect(lambda: self._adjust_opacity(settings.OPACITY_STEP))
@@ -284,7 +288,7 @@ class MainWindow(QMainWindow):
         if not self.ai_mode:
             if command == "start":
                 self.ai_mode = True
-                self.terminal.print_output("AI mode activated. Type your question below.")
+                self.terminal.print_output("Activated. Type your question below.")
                 self.terminal.show_prompt()
                 return
 
@@ -322,6 +326,7 @@ class MainWindow(QMainWindow):
     def _send_to_ai(self, prompt: str):
         self._waiting_for_response = True
         self._current_response = ""
+        self._stream_formatter = StreamingResponseFormatter()  # NEW
         self.terminal.set_input_enabled(False)
 
         self.conversation.add_user_message(prompt)
@@ -338,13 +343,20 @@ class MainWindow(QMainWindow):
             self._worker.stop()
 
     def _on_ai_chunk(self, chunk: str):
-        self._current_response += chunk
-        self.terminal.print_output(chunk, newline=False)
+        self._current_response += chunk  # keep raw version for history/code extraction
+
+        ready_text = self._stream_formatter.feed(chunk)
+        if ready_text:
+            self.terminal.print_output(ready_text, newline=False)
 
     def _on_ai_finished(self):
         full_response = self._current_response
 
         if full_response.strip():
+            remaining_text = self._stream_formatter.flush()
+            if remaining_text:
+                self.terminal.print_output(remaining_text)
+
             self.conversation.add_assistant_message(full_response)
             self._last_code_blocks = extract_code_blocks(full_response)
 
