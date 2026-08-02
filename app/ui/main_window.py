@@ -23,6 +23,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self._current_opacity = settings.TERMINAL_BACKGROUND_OPACITY
         self._resize_handler = WindowResizeHandler(self)
+        self._current_theme = settings.DEFAULT_THEME  
 
         self._configure_window()
         self._build_ui()
@@ -78,6 +79,7 @@ class MainWindow(QMainWindow):
         QShortcut(QKeySequence("Ctrl+E"), self).activated.connect(self.close)
         QShortcut(QKeySequence("Ctrl+Z"), self).activated.connect(self.ai_controller.stop_response)
         QShortcut(QKeySequence("Ctrl+H"), self).activated.connect(lambda: self.hide())
+        QShortcut(QKeySequence("Ctrl+I"), self).activated.connect(self._toggle_theme)
         QShortcut(QKeySequence("Ctrl+="), self).activated.connect(
             lambda: self._adjust_opacity(settings.OPACITY_STEP)
         )
@@ -105,6 +107,15 @@ class MainWindow(QMainWindow):
         self.terminal.apply_opacity(new_opacity)
         self.title_bar.apply_opacity(new_opacity)
         self.container.setStyleSheet(get_main_window_stylesheet(new_opacity))
+
+    def _toggle_theme(self):
+        self._current_theme = "light" if self._current_theme == "dark" else "dark"
+
+        self.terminal.apply_theme(self._current_theme)
+        self.title_bar.apply_theme(self._current_theme)
+        self.container.setStyleSheet(
+            get_main_window_stylesheet(self._current_opacity, self._current_theme)
+        )
 
     def eventFilter(self, watched_object, event):
         if self._resize_handler.handle_event(event):

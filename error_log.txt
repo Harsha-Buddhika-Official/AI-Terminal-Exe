@@ -1,0 +1,18 @@
+Error: name 'QTimer' is not defined
+
+Traceback (most recent call last):
+  File "D:\GitHub\Exams-exe\main.py", line 7, in main
+    application = Application()
+  File "D:\GitHub\Exams-exe\app\application.py", line 12, in __init__
+    self.main_window = MainWindow()
+                       ~~~~~~~~~~^^
+  File "D:\GitHub\Exams-exe\app\ui\main_window.py", line 28, in __init__
+    self._build_ui()
+    ~~~~~~~~~~~~~~^^
+  File "D:\GitHub\Exams-exe\app\ui\main_window.py", line 56, in _build_ui
+    self.terminal = TerminalWidget()
+                    ~~~~~~~~~~~~~~^^
+  File "D:\GitHub\Exams-exe\app\ui\terminal_widget.py", line 48, in __init__
+    self._blink_timer = QTimer(self)
+                        ^^^^^^
+NameError: name 'QTimer' is not defined

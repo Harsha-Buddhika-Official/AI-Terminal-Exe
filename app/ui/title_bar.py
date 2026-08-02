@@ -22,7 +22,11 @@ class TitleBar(QWidget):
         super().__init__(parent)
         self.setObjectName("titleBar")
         self.setFixedHeight(settings.TITLE_BAR_HEIGHT)
-        self.setStyleSheet(get_title_bar_stylesheet())
+
+        self._current_opacity = 1.0
+        self._current_theme = settings.DEFAULT_THEME
+
+        self.setStyleSheet(get_title_bar_stylesheet(self._current_opacity, self._current_theme))
 
         self._drag_position = None
 
@@ -74,4 +78,9 @@ class TitleBar(QWidget):
         self._drag_position = None
 
     def apply_opacity(self, opacity: float):
-        self.setStyleSheet(get_title_bar_stylesheet(opacity))
+        self._current_opacity = opacity
+        self.setStyleSheet(get_title_bar_stylesheet(self._current_opacity, self._current_theme))
+
+    def apply_theme(self, theme: str):
+        self._current_theme = theme
+        self.setStyleSheet(get_title_bar_stylesheet(self._current_opacity, self._current_theme))
