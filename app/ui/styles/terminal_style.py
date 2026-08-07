@@ -26,6 +26,27 @@ def _get_theme_colors(theme: str) -> dict:
     }
 
 
+# def get_terminal_stylesheet(opacity: float = None, theme: str = None) -> str:
+#     if opacity is None:
+#         opacity = settings.TERMINAL_BACKGROUND_OPACITY
+#     if theme is None:
+#         theme = settings.DEFAULT_THEME
+
+#     colors = _get_theme_colors(theme)
+#     bg_r, bg_g, bg_b = _hex_to_rgb(colors["background"])
+#     text_r, text_g, text_b = _hex_to_rgb(colors["text"])
+
+#     return f"""
+#         QTextEdit {{
+#             background-color: rgba({bg_r}, {bg_g}, {bg_b}, {opacity});
+#             color: rgba({text_r}, {text_g}, {text_b}, {opacity});
+#             border: none;
+#             font-family: '{settings.FONT_FAMILY}';
+#             font-size: {settings.FONT_SIZE}pt;
+#             padding: 8px;
+#         }}
+#     """
+
 def get_terminal_stylesheet(opacity: float = None, theme: str = None) -> str:
     if opacity is None:
         opacity = settings.TERMINAL_BACKGROUND_OPACITY
@@ -41,12 +62,12 @@ def get_terminal_stylesheet(opacity: float = None, theme: str = None) -> str:
             background-color: rgba({bg_r}, {bg_g}, {bg_b}, {opacity});
             color: rgba({text_r}, {text_g}, {text_b}, {opacity});
             border: none;
+            outline: none;
             font-family: '{settings.FONT_FAMILY}';
             font-size: {settings.FONT_SIZE}pt;
             padding: 8px;
         }}
     """
-
 
 def get_title_bar_stylesheet(opacity: float = None, theme: str = None) -> str:
     if opacity is None:
@@ -96,6 +117,7 @@ def get_main_window_stylesheet(opacity: float = None, theme: str = None) -> str:
     return f"""
         QWidget#mainContainer {{
             background-color: rgba({r}, {g}, {b}, {opacity});
-            border: 1px solid {colors["border"]};
+            border: none;
+            outline: none;
         }}
     """

@@ -29,31 +29,23 @@ class TerminalWidget(QTextEdit):
     #     self._prompt = settings.PROMPT_SYMBOL
     #     self._input_start_position = 0
     #     self._input_enabled = True
-
-    # def __init__(self, parent=None):
-    #     super().__init__(parent)
-    #     self.setStyleSheet(get_terminal_stylesheet())
-    #     self.setFrameStyle(0)
-    #     self.setLineWrapMode(QTextEdit.WidgetWidth)
-
-    #     self._prompt = settings.PROMPT_SYMBOL
-    #     self._input_start_position = 0
-    #     self._input_enabled = True
     #     self._current_opacity = settings.TERMINAL_BACKGROUND_OPACITY
+    #     self._current_theme = settings.DEFAULT_THEME
 
-    #     # Disable Qt's built-in caret so we can draw our own with opacity control
     #     self.setCursorWidth(0)
 
     #     self._caret_visible = True
     #     self._blink_timer = QTimer(self)
     #     self._blink_timer.timeout.connect(self._toggle_caret_blink)
-    #     self._blink_timer.start(500)  # blink every 500ms, same as typical OS caret rate
+    #     self._blink_timer.start(500)
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setStyleSheet(get_terminal_stylesheet())
         self.setFrameStyle(0)
         self.setLineWrapMode(QTextEdit.WidgetWidth)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setAttribute(Qt.WA_MacShowFocusRect, False)
 
         self._prompt = settings.PROMPT_SYMBOL
         self._input_start_position = 0
